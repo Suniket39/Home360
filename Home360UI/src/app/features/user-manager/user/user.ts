@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import {MatTableModule} from '@angular/material/table';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
@@ -6,16 +6,27 @@ import { ApiService } from '../../../core/services/api.service';
 import { CommonModule } from '@angular/common';
 import { GenericTable } from '../../../shared/components/generic-table/generic-table';
 import { MatInputModule } from "@angular/material/input";
+import {MatDialog, MatDialogModule} from '@angular/material/dialog';
+import { GenericFormDialog } from '../../../shared/components/generic-form-dialog/generic-form-dialog';
+import { FormField } from '../../../shared/components/models/form-field.model';
 
 @Component({
   selector: 'app-user',
-  imports: [MatTableModule, CommonModule, MatButtonModule, MatIconModule, GenericTable, MatInputModule],
+  imports: [
+    MatTableModule,
+    CommonModule,
+    MatButtonModule,
+    MatIconModule,
+    GenericTable,
+    MatInputModule,
+    MatDialogModule
+  ],
   templateUrl: './user.html',
   styleUrl: './user.scss',
 })
 export class User implements OnInit {
   allUsers = signal<any[]>([]);
-
+  readonly dialog = inject(MatDialog);
     // Pagination
   private _currentActivePage: number = 1;
   public get currentActivePage(): number {
@@ -77,6 +88,98 @@ prepareTableData(apiData: any[]) {
       // isActive: item.isActive,
       __original: item // for edit/delete/view
     }));
+  }
+
+  userFields: FormField[] = [
+    {
+      controlName: 'username',
+      label: 'Username',
+      type: 'text',
+      required: true,
+      maxLength: 20
+    },
+    {
+      controlName: 'firstName',
+      label: 'First Name',
+      type: 'text',
+      required: true,
+      maxLength: 20
+    },
+    {
+      controlName: 'lastName',
+      label: 'Last Name',
+      type: 'text',
+      required: true,
+      maxLength: 20
+    },
+
+    {
+      controlName: 'email',
+      label: 'Email',
+      type: 'email',
+      required: true,
+      maxLength: 50
+    },
+    {
+      controlName: 'mobileNumber',
+      label: 'Mobile Number',
+      type: 'number',
+      required: true,
+      maxLength: 50
+    },
+    {
+      controlName: 'isActive',
+      label: 'Active',
+      type: 'checkbox',
+      defaultValue: true
+    }
+  ];
+
+  /**
+   * ADD
+   */
+  addUser(): void {
+
+    const dialogRef =
+      this.dialog.open(
+        GenericFormDialog,
+        {
+
+          // width: '60vw',
+
+          // maxWidth: '60vw',
+
+          disableClose: true,
+
+          data: {
+
+            title: 'Add Vehicle',
+
+            mode: 'add',
+
+            fields: this.userFields
+
+          }
+
+        }
+      );
+
+    dialogRef
+      .afterClosed()
+      .subscribe(result => {
+        if (!result) {
+          return;
+        }
+
+        console.log(
+          'Add Vehicle:',
+          result
+        );
+        // Call API
+        // this.vehicleService
+        //   .addVehicle(result)
+        //   .subscribe(...)
+      });
   }
 
 }

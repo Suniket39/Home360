@@ -23,6 +23,7 @@ builder.Services.AddCors(options =>
             policy
                 .WithOrigins(
                     "http://localhost:4200",         // Your development computer
+                    "http://localhost:4300",
                     "http://192.168.1.15:4200"       // Change this to your actual IoT device/computer IP
                 )
                 .AllowAnyHeader()
